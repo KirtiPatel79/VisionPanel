@@ -9,15 +9,15 @@ const API_URL = "https://xapilethalxvision.global.ssl.fastly.net/";
 const API_URL_1 = "https://apiv2.nodepanel.site/";
 
 const androidVersionMap = {
-  37: "Android 17",
-  36: "Android 16",
-  35: "Android 15",
-  34: "Android 14",
-  33: "Android 13",
-  32: "Android 12L",
-  31: "Android 12",
-  30: "Android 11",
-  29: "Android 10",
+  37: "A-17",
+  36: "A-16",
+  35: "A-15",
+  34: "A-14",
+  33: "A-13",
+  32: "A-12L",
+  31: "A-12",
+  30: "A-11",
+  29: "A-10",
   28: "Android 9 Pie",
   27: "Android 8.1 Oreo",
   26: "Android 8.0 Oreo",
@@ -1314,11 +1314,11 @@ export default function AdminDashboard() {
           theme={theme}
         />
 
-        <div ref={tableRef} className="hidden xl:block p-0 sm:p-4 overflow-x-auto">
+        <div ref={tableRef} className="hidden xl:block p-0 sm:p-4 overflow-x-auto ">
           <table className={`w-full min-w-[700px] max-w-full text-center shadow-lg border-collapse rounded-xl table-fixed
-            ${theme === 'dark' ? '' : 'bg-white'}`}>
+            ${theme === 'dark' ? 'border-gray-400 border ' : 'bg-white'}`}>
             <thead ref={tableHeaderRef}>
-              <tr className={theme === 'dark' ? 'text-white' : 'text-black'}>
+              <tr className={theme === 'dark' ? 'text-white bg-zinc-800 !rounded-xl' : 'text-black bg-gray-300'}>
                 <th className={`p-2 border-b w-[30px] ${theme === 'dark' ? 'border-gray-400' : 'border-gray-200'}`}></th>
                 <th className={`p-2 border-b text-left text-xs sm:text-sm w-[120px] sm:w-[170px] ${theme === 'dark' ? 'border-gray-400' : 'border-gray-200'}`}>License Key</th>
                 <th className={`p-2 border-b text-left text-xs sm:text-sm w-[140px] sm:w-[240px] ${theme === 'dark' ? 'border-gray-400' : 'border-gray-200'}`}>Expiry Time</th>
