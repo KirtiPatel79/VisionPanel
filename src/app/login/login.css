@@ -1,0 +1,80 @@
+/* Login.module.css */
+.container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    font-family: Arial, sans-serif;
+    background-color: #f1f3f4;
+  }
+  
+  .card {
+    background: #ffffff;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    text-align: center;
+    width: 300px;
+  }
+  
+  h2 {
+    font-weight: 500;
+    color: #202124;
+    margin-bottom: 16px;
+  }
+  
+  input {
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0;
+    border: 1px solid #dadce0;
+    border-radius: 6px;
+    font-size: 14px;
+  }
+  
+  input:focus {
+    outline: none;
+    border-color: #1a73e8;
+    box-shadow: 0 0 4px rgba(26, 115, 232, 0.2);
+  }
+  
+  button {
+    width: 100%;
+    background-color: #1a73e8;
+    color: white;
+    padding: 10px;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    cursor: pointer;
+    margin-top: 12px;
+    transition: background 0.2s ease;
+  }
+  
+  button:hover {
+    background-color: #1558b6;
+  }
+  
+  p {
+    margin-top: 10px;
+    font-size: 14px;
+    color: #5f6368;
+  }
+  
+  a {
+    color: #1a73e8;
+    text-decoration: none;
+    font-weight: 500;
+  }
+  
+  a:hover {
+    text-decoration: underline;
+  }
+  
+  .errorMessage {
+    color: red;
+    margin-top: 8px;
+    font-size: 14px;
+  }
+  
