@@ -64,7 +64,7 @@ export default function SidebarNavigation() {
           }
         );
         const [s_username, , s_level] = response.data.split(";");
-        setUsername(s_username);
+       // setUsername(s_username);
         setUlevel(parseInt(s_level) || 0);
         if (parseInt(s_level) !== 3) {
           router.push("/dashboard");
@@ -301,7 +301,7 @@ export default function SidebarNavigation() {
                 <input
                   type="text"
                   id="username"
-                  value=""
+                  value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder="Enter username"
                   className="mt-2 p-2 sm:p-3 w-full max-w-xs bg-black border border-gray-800 rounded-lg text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
