@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import axios from "axios";
 
 const API_URL = "https://xapilethalxvision.global.ssl.fastly.net/";
+//const API_URL = "http://127.0.0.1:8555/";
 const API_URL_1 = "https://apiv2.nodepanel.site/";
 
 export default function Login() {
@@ -41,13 +42,13 @@ export default function Login() {
     }
   };
   useEffect(() => {
-    
+
     async function VerifySession() {
         try {
             const response = await axios.post(API_URL,
                 {},
                 {
-                    headers: { 
+                    headers: {
                       "X-BrowserData": `VerifySession`,
                       "Auth-Token": localStorage.getItem("auth-token")
                      }

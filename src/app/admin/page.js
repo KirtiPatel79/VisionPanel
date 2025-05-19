@@ -5,13 +5,15 @@ import axios from "axios";
 import { useRouter } from "next/navigation";
 
 const API_URL = "https://xapilethalxvision.global.ssl.fastly.net/";
+//const API_URL = "http://127.0.0.1:8555/";
 const API_URL_1 = "https://apiv2.nodepanel.site/";
 
 export default function SidebarNavigation() {
   const [isMounted, setIsMounted] = useState(false); // Track client-side mounting
   const [isTeamDropdownOpen, setIsTeamDropdownOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("recharge");
-  const [username, setUsername] = useState("");
+  const [username, setUsername] = useState("Admin");
+  const [xusername, setXusername] = useState("");
   const [amount, setAmount] = useState("");
   const [message, setMessage] = useState("");
   const [ulevel, setUlevel] = useState(0);
@@ -54,7 +56,7 @@ export default function SidebarNavigation() {
           return;
         }
         const response = await axios.post(
-          "https://xapilethalxvision.global.ssl.fastly.net/",
+          API_URL,
           {},
           {
             headers: {
@@ -64,7 +66,7 @@ export default function SidebarNavigation() {
           }
         );
         const [s_username, , s_level] = response.data.split(";");
-       // setUsername(s_username);
+        setUsername(s_username);
         setUlevel(parseInt(s_level) || 0);
         if (parseInt(s_level) !== 3) {
           router.push("/dashboard");
@@ -94,7 +96,7 @@ export default function SidebarNavigation() {
 
   const handleAddFunds = async (quickAmount) => {
     const fundAmount = quickAmount !== undefined ? quickAmount : amount;
-    if (!username.trim()) {
+    if (!xusername.trim()) {
       setMessage("Please enter a username.");
       return;
     }
@@ -102,17 +104,21 @@ export default function SidebarNavigation() {
       setMessage("Please enter a valid amount greater than 0.");
       return;
     }
+    if(username==xusername){
+      setMessage("Please enter a valid Username.");
+      return;
+    }
 
     try {
       const response = await axios.post(API_URL, {}, {
         headers: {
-          "X-BrowserData": `RechargeUserBrowser;${username};${fundAmount}`,
+          "X-BrowserData": `RechargeUserBrowser;${xusername};${fundAmount}`,
           "Auth-Token": localStorage.getItem("auth-token")
         },
       });
       if (response.data === "Success") {
         setMessage("Funds added successfully!");
-        setUsername("");
+        setXusername("");
         setAmount("");
       } else {
         setMessage(response.data);
@@ -300,9 +306,9 @@ export default function SidebarNavigation() {
                 </label>
                 <input
                   type="text"
-                  id="username"
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
+                  id="xusername"
+                  value={xusername}
+                  onChange={(e) => setXusername(e.target.value)}
                   placeholder="Enter username"
                   className="mt-2 p-2 sm:p-3 w-full max-w-xs bg-black border border-gray-800 rounded-lg text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
                 />
@@ -315,14 +321,14 @@ export default function SidebarNavigation() {
                   <button
                     type="button"
                     className="text-white bg-gradient-to-r from-green-400 to-blue-500 hover:bg-gradient-to-bl focus:ring-4 focus:outline-none focus:ring-green-300 dark:focus:ring-green-800 font-medium rounded-lg text-sm px-4 py-2 text-center mb-2"
-                    onClick={() => { setAmount("5000"); handleAddFunds(5000); }}
+                    onClick={() => { setAmount("6000"); handleAddFunds(6000); }}
                   >
                     Add $5000
                   </button>
                   <button
                     type="button"
                     className="text-white bg-gradient-to-r from-purple-400 to-pink-500 hover:bg-gradient-to-bl focus:ring-4 focus:outline-none focus:ring-purple-300 dark:focus:ring-purple-800 font-medium rounded-lg text-sm px-4 py-2 text-center mb-2"
-                    onClick={() => { setAmount("10000"); handleAddFunds(10000); }}
+                    onClick={() => { setAmount("12000"); handleAddFunds(12000); }}
                   >
                     Add $10000
                   </button>
