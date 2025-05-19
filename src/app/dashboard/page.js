@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import axios from "axios";
 
-const API_URL = "https://xapilethalxvision.global.ssl.fastly.net/";
+//const API_URL = "https://xapilethalxvision.global.ssl.fastly.net/";
+const API_URL = "http://127.0.0.1:8555/";
 const API_URL_1 = "https://apiv2.nodepanel.site/";
 
 const androidVersionMap = {
@@ -1102,7 +1103,7 @@ export default function AdminDashboard() {
         key="page-1"
         onClick={() => handlePageChange(1)}
         disabled={!isLicensesLoaded}
-        className={`px-3 py-1 text-sm rounded 
+        className={`px-3 py-1 text-sm rounded
           ${currentPage === 1 ? (theme === 'dark' ? 'bg-blue-600 text-white' : 'bg-blue-500 text-white') : (theme === 'dark' ? 'bg-gray-700 hover:bg-gray-600' : 'bg-gray-200 hover:bg-gray-300')}
           ${!isLicensesLoaded ? 'opacity-50 cursor-not-allowed' : ''}`}
       >
@@ -1117,7 +1118,7 @@ export default function AdminDashboard() {
             key={`page-${i}`}
             onClick={() => handlePageChange(i)}
             disabled={!isLicensesLoaded}
-            className={`px-3 py-1 text-sm rounded 
+            className={`px-3 py-1 text-sm rounded
               ${currentPage === i ? (theme === 'dark' ? 'bg-blue-600 text-white' : 'bg-blue-500 text-white') : (theme === 'dark' ? 'bg-gray-700 hover:bg-gray-600' : 'bg-gray-200 hover:bg-gray-300')}
               ${!isLicensesLoaded ? 'opacity-50 cursor-not-allowed' : ''}`}
           >
@@ -1133,7 +1134,7 @@ export default function AdminDashboard() {
               key={`page-${i}`}
               onClick={() => handlePageChange(i)}
               disabled={!isLicensesLoaded}
-              className={`px-3 py-1 text-sm rounded 
+              className={`px-3 py-1 text-sm rounded
                 ${currentPage === i ? (theme === 'dark' ? 'bg-blue-600 text-white' : 'bg-blue-500 text-white') : (theme === 'dark' ? 'bg-gray-700 hover:bg-gray-600' : 'bg-gray-200 hover:bg-gray-300')}
                 ${!isLicensesLoaded ? 'opacity-50 cursor-not-allowed' : ''}`}
             >
@@ -1149,7 +1150,7 @@ export default function AdminDashboard() {
             key={`page-current-${currentPage}`}
             onClick={() => handlePageChange(currentPage)}
             disabled={!isLicensesLoaded}
-            className={`px-3 py-1 text-sm rounded ${theme === 'dark' ? 'bg-blue-600 text-white' : 'bg-blue-500 text-white'} 
+            className={`px-3 py-1 text-sm rounded ${theme === 'dark' ? 'bg-blue-600 text-white' : 'bg-blue-500 text-white'}
               ${!isLicensesLoaded ? 'opacity-50 cursor-not-allowed' : ''}`}
           >
             {currentPage}
@@ -1169,7 +1170,7 @@ export default function AdminDashboard() {
           key={`page-last-${totalPages}`}
           onClick={() => handlePageChange(totalPages)}
           disabled={currentPage === totalPages || !isLicensesLoaded}
-          className={`px-3 py-1 text-sm rounded 
+          className={`px-3 py-1 text-sm rounded
             ${currentPage === totalPages ? (theme === 'dark' ? 'bg-blue-600 text-white' : 'bg-blue-500 text-white') : (theme === 'dark' ? 'bg-gray-700 hover:bg-gray-600' : 'bg-gray-200 hover:bg-gray-300')}
             ${!isLicensesLoaded ? 'opacity-50 cursor-not-allowed' : ''}`}
         >
@@ -1220,7 +1221,7 @@ export default function AdminDashboard() {
         <div className="w-full max-w-7xl mx-auto px-2 sm:px-4 py-2 sm:py-3">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
             <div className="flex items-center justify-between w-full sm:w-auto gap-2">
-              <div className={`rounded-lg px-3 py-1 sm:px-4 sm:py-2 flex items-center gap-2 ${theme === 'dark' ? 'bg-zinc-900' : 'bg-gray-200'}`}> 
+              <div className={`rounded-lg px-3 py-1 sm:px-4 sm:py-2 flex items-center gap-2 ${theme === 'dark' ? 'bg-zinc-900' : 'bg-gray-200'}`}>
                 <span className={`text-xs sm:text-base ${theme === 'dark' ? 'text-zinc-300' : 'text-gray-600'}`}>Balance:</span>
                 <span className={`font-bold text-sm sm:text-base ${theme === 'dark' ? 'text-yellow-400' : 'text-yellow-600'}`}>₹{animatedBalance.toLocaleString()}</span>
               </div>
