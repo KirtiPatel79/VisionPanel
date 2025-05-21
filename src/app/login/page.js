@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import axios from "axios";
@@ -42,7 +43,6 @@ export default function Login() {
     }
   };
   useEffect(() => {
-
     async function VerifySession() {
         try {
             const response = await axios.post(API_URL,
@@ -64,11 +64,13 @@ export default function Login() {
         }
     }
     VerifySession();
-}, []);
+  }, [router]);
 
 if (!isLoaded) return null;
   return (
+
     <div className="flex items-center justify-center min-h-screen bg-black">
+
       <div className="bg-black border border-dashed border-gray-600 text-white p-8 rounded-lg shadow-lg w-96">
         <div className="flex justify-center mb-6">
         </div>

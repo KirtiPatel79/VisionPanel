@@ -24,7 +24,7 @@ export default function DashboardHeader({ username, balance, onLogout, onGenerat
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
-  }, []);
+  }, [setShowDropdown]);
 
   return (
     <div className="w-full flex justify-between items-center bg-card p-4 rounded-lg shadow-md mb-6 relative border border-border"> {/* Use theme colors */}
