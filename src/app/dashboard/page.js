@@ -134,6 +134,11 @@ const debounce = (func, wait) => {
 
 // SearchInput Component
 const SearchInput = memo(({ inputValue, onInputChange, isLicensesLoaded, inputRef, theme }) => {
+  // Memoize the input handler to prevent unnecessary re-renders
+  const handleInputChange = useCallback((e) => {
+    onInputChange(e);
+  }, [onInputChange]);
+
   useEffect(() => {
     if (inputRef.current && document.activeElement === inputRef.current) {
       inputRef.current.focus();
@@ -147,7 +152,7 @@ const SearchInput = memo(({ inputValue, onInputChange, isLicensesLoaded, inputRe
         type="text"
         placeholder="Search licenses..."
         value={inputValue}
-        onChange={onInputChange}
+        onChange={handleInputChange}
         disabled={!isLicensesLoaded}
         className={`w-full text-sm px-4 py-2 border rounded-[0.5rem] focus-visible:outline-none disabled:opacity-50 disabled:cursor-not-allowed
           ${theme === 'dark'
@@ -629,7 +634,7 @@ export default function AdminDashboard() {
     router.push('/login');
   };
 
-  const fetchPageData = async (page, query) => {
+  const fetchPageData = useCallback(async (page, query) => {
     const cacheKey = `${page}_${query}`;
     if (pageCache.has(cacheKey)) {
       return pageCache.get(cacheKey);
@@ -644,16 +649,17 @@ export default function AdminDashboard() {
       });
 
       const { licenses, pagination } = parseLicenseStrings(response.data);
-      setPageCache(prev => new Map(prev).set(cacheKey, { licenses, pagination }));
-      return { licenses, pagination };
+      const cacheData = { licenses, pagination };
+      setPageCache(prev => new Map(prev).set(cacheKey, cacheData));
+      return cacheData;
     } catch (error) {
       console.error(`Error fetching page ${page}:`, error);
       setError(`Failed to fetch licenses for page ${page}: ${error.message}`);
       throw error;
     }
-  };
+  }, [itemsPerPage, pageCache]);
 
-  const preloadPages = async (startPage, query, totalPages) => {
+  const preloadPages = useCallback(async (startPage, query, totalPages) => {
     const pagesToPreload = [];
     for (let i = 0; i <= 2; i++) {
       const page = startPage + i;
@@ -665,18 +671,21 @@ export default function AdminDashboard() {
     if (pagesToPreload.length === 0) {
       return;
     }
-    await Promise.all(
-      pagesToPreload.map(async (page) => {
-        try {
-          const startTime = performance.now();
-          await fetchPageData(page, query);
-          const endTime = performance.now();
-        } catch (err) {
-          console.warn(`Failed to preload page ${page}:`, err.message);
-        }
-      })
-    );
-  };
+
+    try {
+      await Promise.all(
+        pagesToPreload.map(async (page) => {
+          try {
+            await fetchPageData(page, query);
+          } catch (err) {
+            console.warn(`Failed to preload page ${page}:`, err.message);
+          }
+        })
+      );
+    } catch (err) {
+      console.error('Failed to preload pages:', err);
+    }
+  }, [fetchPageData, pageCache]);
 
   const fetchAllData = async (isInitialFetch = false) => {
     try {
@@ -988,17 +997,24 @@ export default function AdminDashboard() {
 
   const handleBanToggle = useCallback(debounce((key, currentStatus) => {
     const newStatus = currentStatus === "yes" ? "no" : "yes";
+
+    // Optimistically update UI
     setLicenses(prev => prev.map(l => l.key === key ? { ...l, banstatus: newStatus } : l));
     setPendingBanUpdates(prev => new Map(prev).set(key, newStatus));
+
+    // Clear cache
     pageCache.clear();
     setPageCache(new Map());
+
     if (!workerRef.current) {
       console.error('Web Worker not initialized');
       setError('Web Worker not initialized');
+      // Revert optimistic update
       setLicenses(prev => prev.map(l => l.key === key ? { ...l, banstatus: currentStatus } : l));
       setPendingBanUpdates(prev => { const m = new Map(prev); m.delete(key); return m; });
       return;
     }
+
     const action = currentStatus === "yes" ? "UnbanKeyBrowser" : "BanKeyBrowser";
     workerRef.current.postMessage({
       action,
@@ -1047,7 +1063,7 @@ export default function AdminDashboard() {
     await fetchAllData();
   };
 
-  const handlePageChange = async (newPage) => {
+  const handlePageChange = useCallback(async (newPage) => {
     if (newPage < 1 || newPage > totalPages || !isLicensesLoaded) return;
 
     const cacheKey = `${newPage}_${searchQuery}`;
@@ -1080,7 +1096,7 @@ export default function AdminDashboard() {
       setError(`Failed to fetch page ${newPage}: ${err.message}`);
       setIsLicensesLoaded(true);
     }
-  };
+  }, [totalPages, isLicensesLoaded, searchQuery, pageCache, preloadPages, fetchPageData]);
 
   const renderPagination = () => {
     const pageButtons = [];

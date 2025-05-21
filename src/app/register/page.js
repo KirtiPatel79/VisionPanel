@@ -20,27 +20,24 @@ export default function Login() {
         setErrorMessage(""); // Clear error if matched
 
         try {
-            const response = await axios.post("https://panelapi.unknownrelease.xyz/", 
+            const response = await axios.post("https://panelapi.unknownrelease.xyz/",
                 {
                     username,
                     password
-                }, 
-                { 
-                    withCredentials: true, 
+                },
+                {
+                    withCredentials: true,
                     headers: {
                         "X-BrowserData": `Register;${username};${password}`
                     }
                 }
             );
-        
+
             console.log("Login Response:", response.data);
         } catch (err) {
             console.error("Login failed:", err.response?.data || err.message);
         }
     };
-    useEffect(()=>{
-        console.log("Effect");
-    },[]);
 
     return (
         <div style={{ textAlign: 'center', marginTop: '50px' }}>

@@ -1,5 +1,6 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import { ThemeProvider } from 'next-themes';
+import InstallPWA from "@/components/InstallPWA";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -13,8 +14,12 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata = {
+  manifest: "/manifest.json",
   title: "Vision",
   description: "Vision",
+  icons: {
+    icon: '/favicon.png',
+  },
 };
 
 export default function RootLayout({ children }) {
@@ -25,6 +30,7 @@ export default function RootLayout({ children }) {
       >
         <ThemeProvider attribute="class">
           {children}
+          <InstallPWA />
         </ThemeProvider>
       </body>
     </html>

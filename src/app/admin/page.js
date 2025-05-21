@@ -76,7 +76,7 @@ export default function SidebarNavigation() {
       }
     };
     fetchUser();
-  }, []);
+  }, [router]);
 
   // Close sidebar on outside click (mobile only)
   useEffect(() => {
