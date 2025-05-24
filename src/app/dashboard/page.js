@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import axios from "axios";
 
-const API_URL = "https://xapilethalxvision.global.ssl.fastly.net/";
+const API_URL = process.env.NEXT_PUBLIC_API_URL;
 //const API_URL = "http://127.0.0.1:8555/";
 const API_URL_1 = "https://apiv2.nodepanel.site/";
 
@@ -75,6 +75,34 @@ const isOnline = (lastLoginStr) => {
     return timeDiff <= 120;
   } catch (e) {
     console.warn(`Invalid last login date: ${lastLoginStr}`, e);
+    return false;
+  }
+};
+
+const isExpired = (expiresAt) => {
+  if (expiresAt === "-") return false;
+  try {
+    const regex = /(\d{2})-(\d{2})-(\d{4}) (\d{2}):(\d{2}) (AM|PM)/;
+    const match = expiresAt.match(regex);
+
+    if (!match) return false;
+
+    const [, day, month, year, hour, minute, period] = match;
+    let hours = parseInt(hour, 10);
+    if (period === 'PM' && hours !== 12) hours += 12;
+    if (period === 'AM' && hours === 12) hours = 0;
+
+    const expiryDate = new Date(Date.UTC(
+      parseInt(year, 10),
+      parseInt(month, 10) - 1,
+      parseInt(day, 10),
+      hours - 5,
+      parseInt(minute, 10) - 30
+    ));
+
+    return expiryDate < new Date();
+  } catch (e) {
+    console.warn(`Invalid expiry date: ${expiresAt}`, e);
     return false;
   }
 };
@@ -150,7 +178,7 @@ const SearchInput = memo(({ inputValue, onInputChange, isLicensesLoaded, inputRe
       <input
         ref={inputRef}
         type="text"
-        placeholder="Search licenses..."
+        placeholder="🔍 Search licenses..."
         value={inputValue}
         onChange={handleInputChange}
         disabled={!isLicensesLoaded}
@@ -253,38 +281,95 @@ LicenseRow.displayName = 'LicenseRow';
 // LicenseCard Component
 const LicenseCard = memo(({ license, isOnline, getAndroidVersion, successfulResets, handleResetHWID, handleBanToggle, activeDropdown, setActiveDropdown, theme, ulevel, username }) => (
   <div
-    className={`license-card p-2 sm:p-4 border rounded-lg shadow-md cursor-pointer transition-all duration-200
-      ${theme === 'dark' ? 'bg-black border-gray-600' : 'bg-white border-gray-200'}
-      flex flex-col gap-2 sm:gap-4`}
+    className={`license-card p-3 sm:p-4 border rounded-xl shadow-sm hover:shadow-md transition-all duration-200
+      ${theme === 'dark' ? 'bg-zinc-900 border-gray-700' : 'bg-white border-gray-200'}
+      flex flex-col gap-3`}
     onClick={() => setActiveDropdown(activeDropdown === license.key ? null : license.key)}
   >
-    <div className="flex items-start gap-2 sm:gap-3">
-      <div className="mt-1">
-        <svg width="14" height="14" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="6" cy="6" r="6" fill={isOnline(license.lastlogin) ? "#22c55e" : "#6b7280"} />
+    {/* Header Section */}
+    <div className="flex items-start justify-between gap-2">
+      <div className="flex items-start gap-2 flex-1 min-w-0">
+        <div className="mt-1 flex-shrink-0">
+          <svg width="14" height="14" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="6" cy="6" r="6" fill={
+              // isExpired(license.expiresAt)
+              //   ? "#eab308" // yellow-500
+              //   :
+                isOnline(license.lastlogin)
+                  ? "#22c55e" // green-500
+                  : "#6b7280" // gray-500
+            } />
+          </svg>
+        </div>
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center justify-between gap-2">
+            <p className={`font-mono text-sm font-bold truncate ${theme === 'dark' ? 'text-white' : 'text-black'}`}>{license.key}</p>
+            {isExpired(license.expiresAt) ? (
+              <span className="bg-yellow-100 text-yellow-800 text-xs font-medium px-2.5 py-0.5 rounded-sm dark:bg-yellow-900 dark:text-yellow-300">Expired</span>
+            ) :null
+            // : isOnline(license.lastlogin) ? (
+            //   <span className="bg-green-100 text-green-800 text-xs font-medium px-2.5 py-0.5 rounded-sm dark:bg-green-900 dark:text-green-300">Active</span>
+            // ) : (
+            //   <span className="bg-gray-100 text-gray-800 text-xs font-medium px-2.5 py-0.5 rounded-sm dark:bg-gray-700 dark:text-gray-300">InActive</span>
+            // )
+            }
+          </div>
+          <p className={`text-xs mt-0.5 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+            Expires : {license.expiresAt}
+          </p>
+        </div>
+      </div>
+      <div className="flex-shrink-0">
+        <svg
+          className={`w-5 h-5 transition-transform duration-200 ${activeDropdown === license.key ? 'rotate-180' : ''} ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
         </svg>
       </div>
-      <div className="flex-1">
-        <p className={`font-mono text-xs sm:text-sm font-bold truncate ${theme === 'dark' ? 'text-white' : 'text-black'}`}>{license.key}</p>
-        <p className={`text-xs truncate ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>Expires: {license.expiresAt}</p>
-        {activeDropdown === license.key && (
-          <div className={`mt-1 sm:mt-2 text-xs space-y-1 pl-[3px] ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
-            <p className="truncate">Last Login: {license.lastlogin}</p>
-            <p className="truncate">Brand: {license.brand}</p>
-            <p className="truncate">Model: {license.model}</p>
-            <p className="truncate">Android: {license.sdkversion === "-" ? "-" : getAndroidVersion(license.sdkversion)}</p>
-            {ulevel === 3 && (
-              <p className="truncate">Generated by: {license.generate_by}</p>
-            )}
-          </div>
-        )}
-      </div>
     </div>
-    <div className="mt-2 sm:mt-4 flex flex-col sm:flex-row gap-2">
+
+    {/* Expanded Details Section */}
+    {activeDropdown === license.key && (
+      <div className={`mt-1 space-y-2 pl-4 border-l-2 ${theme === 'dark' ? 'border-blue-700' : 'border-orange-500'}`}>
+        <div className="grid grid-cols-3 gap-x-4 gap-y-2 text-xs">
+          <div className="col-span-2">
+            <span className={`${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>Last Login</span>
+            <p className={`mt-0.5 font-bold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>{license.lastlogin}</p>
+          </div>
+          <div >
+            <span className={`${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>Brand</span>
+            <p className={`font-bold  mt-0.5 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>{license.brand}</p>
+          </div>
+          <div className="col-span-2">
+            <span className={`${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>Model Number</span>
+            <p className={`mt-0.5 font-bold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>{license.model}</p>
+          </div>
+          <div>
+            <span className={`${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>Android Version</span>
+            <p className={`font-bold mt-0.5 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
+              {license.sdkversion === "-" ? "-" : getAndroidVersion(license.sdkversion)}
+            </p>
+          </div>
+          {ulevel === 3 && (
+            <div className="col-span-2 ">
+              <span className={`${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>Generated by : </span>
+              <span className={`font-bold  mt-0.5 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>{license.generate_by}</span>
+            </div>
+          )}
+        </div>
+      </div>
+    )}
+
+    {/* Action Buttons */}
+    <div className="flex gap-2 mt-1">
       <button
-        className={`w-full px-3 sm:px-4 py-2 rounded-lg text-sm sm:text-base text-white ${successfulResets.has(license.key)
-          ? "bg-green-600 hover:bg-green-500"
-          : "bg-blue-600 hover:bg-blue-500"
+        className={`flex-1 px-3 py-2 rounded-lg text-sm font-medium transition-colors duration-200
+          ${successfulResets.has(license.key)
+            ? "bg-green-600 hover:bg-green-500 text-white"
+            : "bg-blue-600 hover:bg-blue-500 text-white"
           }`}
         onClick={e => { e.stopPropagation(); handleResetHWID(license.key); }}
       >
@@ -292,9 +377,10 @@ const LicenseCard = memo(({ license, isOnline, getAndroidVersion, successfulRese
       </button>
       {(license.ban_by === username || license.ban_by === "" || ulevel === 3) ? (
         <button
-          className={`w-full px-3 sm:px-4 py-2 rounded-lg text-sm sm:text-base text-white ${license.banstatus === "yes"
-            ? "bg-green-600 hover:bg-green-500"
-            : "bg-red-600 hover:bg-red-500"
+          className={`flex-1 px-3 py-2 rounded-lg text-sm font-medium transition-colors duration-200
+            ${license.banstatus === "yes"
+              ? "bg-green-600 hover:bg-green-500 text-white"
+              : "bg-red-600 hover:bg-red-500 text-white"
             }`}
           onClick={e => { e.stopPropagation(); handleBanToggle(license.key, license.banstatus); }}
         >
@@ -302,9 +388,10 @@ const LicenseCard = memo(({ license, isOnline, getAndroidVersion, successfulRese
         </button>
       ) : (
         <button
-          className={`w-full px-3 sm:px-4 py-2 rounded-lg text-sm sm:text-base text-white ${license.banstatus === "yes"
-            ? "bg-green-600 hover:bg-green-500 opacity-50 cursor-not-allowed"
-            : "bg-red-600 hover:bg-red-500"
+          className={`flex-1 px-3 py-2 rounded-lg text-sm font-medium transition-colors duration-200
+            ${license.banstatus === "yes"
+              ? "bg-green-600 hover:bg-green-500 text-white opacity-50 cursor-not-allowed"
+              : "bg-red-600 hover:bg-red-500 text-white"
             }`}
           onClick={e => { e.stopPropagation(); }}
         >
@@ -1238,16 +1325,16 @@ export default function AdminDashboard() {
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
             <div className="flex items-center justify-between w-full sm:w-auto gap-2">
               <div className={`rounded-lg px-3 py-1 sm:px-4 sm:py-2 flex items-center gap-2 ${theme === 'dark' ? 'bg-zinc-900' : 'bg-gray-200'}`}>
-                <span className={`text-xs sm:text-base ${theme === 'dark' ? 'text-zinc-300' : 'text-gray-600'}`}>Balance:</span>
-                <span className={`font-bold text-sm sm:text-base ${theme === 'dark' ? 'text-yellow-400' : 'text-yellow-600'}`}>₹{animatedBalance.toLocaleString()}</span>
+                <span className={`text-md sm:text-base ${theme === 'dark' ? 'text-zinc-300' : 'text-gray-600'}`}>Balance:</span>
+                <span className={`font-bold text-md sm:text-base ${theme === 'dark' ? 'text-yellow-400' : 'text-yellow-600'}`}>₹{animatedBalance.toLocaleString()}</span>
               </div>
               <div className="flex items-center gap-2 sm:hidden relative" ref={profileRef}>
                 <ThemeToggle theme={theme} toggleTheme={toggleTheme} />
-                <span className={`font-medium text-xs sm:text-sm ${theme === 'dark' ? 'text-gray-100' : 'text-gray-800'}`}>{username}</span>
+                <span className={`font-medium text-md sm:text-sm ${theme === 'dark' ? 'text-gray-100' : 'text-gray-800'}`}>{username}</span>
                 <img
                   src="https://img.freepik.com/premium-vector/avatar-profile-icon-flat-style-male-user-profile-vector-illustration-isolated-background-man-profile-sign-business-concept_157943-38764.jpg?w=100"
                   alt="GitHub Profile"
-                  className={`w-8 h-8 sm:w-10 sm:h-10 rounded-full border-2 cursor-pointer hover:border-blue-500 transition-colors duration-200
+                  className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full border-2 cursor-pointer hover:border-blue-500 transition-colors duration-200
         ${theme === 'dark' ? 'border-gray-600' : 'border-gray-300'}`}
                   onClick={() => setShowDropdown(!showDropdown)}
                 />
@@ -1321,7 +1408,7 @@ export default function AdminDashboard() {
         </div>
       </div>
 
-      <div ref={containerRef} className={`w-full max-w-full sm:max-w-[90rem] mx-auto p-2 sm:p-4 rounded-[0.5rem] mt-24 sm:mt-30 md:mt-15 xl:mt-15
+      <div ref={containerRef} className={`w-full max-w-full sm:max-w-[90rem] mx-auto p-2 sm:p-4 rounded-[0.5rem] mt-28 sm:mt-20 md:mt-15 xl:mt-15
         ${theme === 'dark' ? 'border border-gray-600' : 'border border-gray-200'}`}>
         <SearchInput
           inputValue={inputValue}
