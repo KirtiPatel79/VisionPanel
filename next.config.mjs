@@ -8,7 +8,8 @@ const withPWA = withPWAInit({
   cacheOnFrontEndNav: true,
   workboxOptions: {
     disableDevLogs: true,
-  }
+  },
+  reloadOnOnline: true,
 });
 
 const nextConfig = {};

@@ -16,7 +16,7 @@ const geistMono = Geist_Mono({
 export const metadata = {
   manifest: "/manifest.json",
   title: "Vision",
-  description: "Vision",
+  description: "Modified By PateLxd",
   icons: {
     icon: '/favicon.png',
   },
@@ -30,7 +30,7 @@ export default function RootLayout({ children }) {
       >
         <ThemeProvider attribute="class">
           {children}
-          <InstallPWA />
+          {/* <InstallPWA /> */}
         </ThemeProvider>
       </body>
     </html>
