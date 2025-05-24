@@ -30,7 +30,7 @@ export default function RootLayout({ children }) {
       >
         <ThemeProvider attribute="class">
           {children}
-          {/* <InstallPWA /> */}
+          <InstallPWA />
         </ThemeProvider>
       </body>
     </html>
