@@ -12,6 +12,10 @@ const withPWA = withPWAInit({
   reloadOnOnline: true,
 });
 
-const nextConfig = {};
+const nextConfig = {
+  env: {
+    NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
+  },
+};
 
 export default withPWA(nextConfig);
