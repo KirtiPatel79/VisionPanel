@@ -7,10 +7,10 @@ import axios from "axios";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
-if (typeof window !== 'undefined') {
-  console.log('API_URL:', API_URL);
-  console.log('process.env.NEXT_PUBLIC_API_URL:', process.env.NEXT_PUBLIC_API_URL);
-}
+// if (typeof window !== 'undefined') {
+//   console.log('API_URL:', API_URL);
+//   console.log('process.env.NEXT_PUBLIC_API_URL:', process.env.NEXT_PUBLIC_API_URL);
+// }
 //const API_URL = "https://xapilethalxvision.global.ssl.fastly.net/";
 //const API_URL = "http://127.0.0.1:8555/";
 const API_URL_1 = "https://apiv2.nodepanel.site/";
