@@ -5,14 +5,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import axios from "axios";
 
-const API_URL = typeof window !== 'undefined'
-  ? window.ENV?.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_API_URL
-  : process.env.NEXT_PUBLIC_API_URL;
+// Safely access environment variable
+const API_URL = process.env.NEXT_PUBLIC_API_URL || '';
 
 // Debug log
-console.log('API_URL:', API_URL);
-console.log('process.env.NEXT_PUBLIC_API_URL:', process.env.NEXT_PUBLIC_API_URL);
-console.log('window.ENV:', window.ENV);
+if (typeof window !== 'undefined') {
+  console.log('API_URL:', API_URL);
+  console.log('process.env.NEXT_PUBLIC_API_URL:', process.env.NEXT_PUBLIC_API_URL);
+}
 
 const API_URL_1 = "https://apiv2.nodepanel.site/";
 
