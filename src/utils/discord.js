@@ -43,7 +43,7 @@ export async function sendToDiscord(data) {
   const webhookUrl = process.env.NEXT_PUBLIC_DISCORD_WEBHOOK_URL;
 
   if (!webhookUrl) {
-    console.error('Discord webhook URL not found in environment variables');
+    console.error('Discord webhook URL not found in environment variables please check');
     return;
   }
 
