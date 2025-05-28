@@ -15,7 +15,7 @@ const withPWA = withPWAInit({
 const nextConfig = {
   env: {
     NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
-    NEXT_PUBLIC_DISCORD_WEBHOOK_URL:process.env.NEXT_PUBLIC_DISCORD_WEBHOOK_URL,
+    NEXT_PUBLIC_DISCORD_WEBHOOK_URL: process.env.NEXT_PUBLIC_DISCORD_WEBHOOK_URL,
   },
   experimental: {
     serverComponentsExternalPackages: [],
