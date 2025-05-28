@@ -1312,7 +1312,7 @@ export default function AdminDashboard() {
   return (
     <div className={`min-h-screen p-2 sm:p-4 flex flex-col items-center
       ${theme === 'dark' ? 'bg-black text-white' : 'bg-gray-100 text-black'}`}>
-      <BrowserInfo user={{ username, level: ulevel }} />
+      {/* <BrowserInfo user={{ username, level: ulevel }} /> */}
       {error && (
         <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
           <div className={`p-4 sm:p-6 rounded-lg shadow-lg w-full max-w-xs sm:max-w-md mx-2 ${theme === 'dark' ? 'bg-red-600 text-white' : 'bg-red-500 text-white'}`}>
